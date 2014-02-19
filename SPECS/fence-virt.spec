@@ -1,6 +1,6 @@
 Name:		fence-virt
 Version:	0.3.0
-Release:	13%{?dist}
+Release:	16%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
@@ -19,6 +19,8 @@ Patch4: Fix-typo-in-fence_virt-8-man-page.patch
 Patch5: Explicitly-set-delay-to-0.patch
 Patch6: Return-success-if-a-domain-exists-but-is-off.patch
 Patch7: use-bswap_X-instead-of-b_swapX.patch
+Patch8: bz1052449.patch
+Patch9: bz1057258.patch
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -90,6 +92,8 @@ machines on a desktop.
 %patch5 -p1 -b .Explicitly-set-delay-to-0
 %patch6 -p1 -b .Return-success-if-a-domain-exists-but-is-off
 %patch7 -p1 -b .use-bswap_X-instead-of-b_swapX
+%patch8 -p1 -b .bz1052449
+%patch9 -p1 -b .bz1057258
 
 
 %build
@@ -174,6 +178,15 @@ fi
 %{_libdir}/%{name}/libvirt.so
 
 %changelog
+* Wed Feb 19 2014 Ryan McCabe <rmccabe@redhat.com> - 0.3.0-16
+- Fail cleanly when unable to bind the TCP listener socket
+
+* Tue Feb 18 2014 Ryan McCabe <rmccabe@redhat.com> - 0.3.0-15
+- Remove references to syslog.target from the fence_virtd systemd unit file
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.3.0-14
+- Mass rebuild 2013-12-27
+
 * Tue May 07 2013 Ryan McCabe <rmccabe@redhat.com> - 0.3.0-13
 - Rebuild
 
