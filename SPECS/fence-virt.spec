@@ -1,6 +1,6 @@
 Name:		fence-virt
-Version:	0.3.0
-Release:	16%{?dist}
+Version:	0.3.2
+Release:	1%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
@@ -10,17 +10,7 @@ ExclusiveArch: i686 x86_64
 %endif
 
 URL:		http://fence-virt.sourceforge.net
-Source0:	http://voxel.dl.sourceforge.net/project/fence-virt/%{name}-%{version}.tar.gz
-Patch0: qpid-build.patch
-Patch1: add-a-delay-w-option.patch
-Patch2: Improve-fence_virt.conf-man-page-description-of-hash.patch
-Patch3: Return-failure-for-nonexistent-domains.patch
-Patch4: Fix-typo-in-fence_virt-8-man-page.patch
-Patch5: Explicitly-set-delay-to-0.patch
-Patch6: Return-success-if-a-domain-exists-but-is-off.patch
-Patch7: use-bswap_X-instead-of-b_swapX.patch
-Patch8: bz1052449.patch
-Patch9: bz1057258.patch
+Source0:	http://people.redhat.com/rmccabe/fence-virt/%{name}-%{version}.tar.bz2
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -84,17 +74,6 @@ machines on a desktop.
 
 %prep
 %setup -q
-%patch0 -p1 -b .qpid-build
-%patch1 -p1 -b .add-a-delay-w-option
-%patch2 -p1 -b .Improve-fence_virt.conf-man-page-description-of-hash
-%patch3 -p1 -b .Return-failure-for-nonexistent-domains
-%patch4 -p1 -b .Fix-typo-in-fence_virt-8-man-page
-%patch5 -p1 -b .Explicitly-set-delay-to-0
-%patch6 -p1 -b .Return-success-if-a-domain-exists-but-is-off
-%patch7 -p1 -b .use-bswap_X-instead-of-b_swapX
-%patch8 -p1 -b .bz1052449
-%patch9 -p1 -b .bz1057258
-
 
 %build
 ./autogen.sh
@@ -178,6 +157,10 @@ fi
 %{_libdir}/%{name}/libvirt.so
 
 %changelog
+* Mon Sep 08 2014 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-1
+- Rebase to the 0.3.2 release.
+  Resolves: rhbz#1111384
+
 * Wed Feb 19 2014 Ryan McCabe <rmccabe@redhat.com> - 0.3.0-16
 - Fail cleanly when unable to bind the TCP listener socket
 
