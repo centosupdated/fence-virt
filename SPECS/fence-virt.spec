@@ -1,6 +1,6 @@
 Name:		fence-virt
 Version:	0.3.2
-Release:	1%{?dist}
+Release:	2%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
@@ -11,6 +11,8 @@ ExclusiveArch: i686 x86_64
 
 URL:		http://fence-virt.sourceforge.net
 Source0:	http://people.redhat.com/rmccabe/fence-virt/%{name}-%{version}.tar.bz2
+
+Patch0: bz1207422-client_do_not_truncate_vm_domains_in_list_output.patch
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -74,6 +76,8 @@ machines on a desktop.
 
 %prep
 %setup -q
+
+%patch0 -p1 -b .bz1207422
 
 %build
 ./autogen.sh
@@ -157,6 +161,10 @@ fi
 %{_libdir}/%{name}/libvirt.so
 
 %changelog
+* Fri Jul 17 2015 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-2
+- Do not truncate VM domains in the output of the list command.
+  Resolves: rhbz#1207422
+
 * Mon Sep 08 2014 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-1
 - Rebase to the 0.3.2 release.
   Resolves: rhbz#1111384
