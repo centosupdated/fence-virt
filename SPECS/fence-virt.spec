@@ -1,12 +1,12 @@
 Name:		fence-virt
 Version:	0.3.2
-Release:	5%{?dist}
+Release:	12%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64
+ExclusiveArch: i686 x86_64 ppc64le
 %endif
 
 URL:		http://fence-virt.sourceforge.net
@@ -19,6 +19,10 @@ Patch3: bz1204877-remove_delay_from_the_status,_monitor_and_list.patch
 Patch4: bz1334170-allow_fence_virtd_to_run_as_non_root.patch
 Patch5: bz1334170-2-fix_use_of_undefined_#define.patch
 Patch6: bz1291522-Install_firewalld_unit_file.patch
+Patch7: bz1393958-cleanup_numeric_argument_parsing.patch
+Patch8: bz1411910-fence_virtd_drop_legacy_sysvstartpriority_from_service.patch
+Patch9: bz1334170-cleanup_documentation_of_the_tcp_listener.patch
+Patch10: bz1092531-enable_hardening.patch
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -37,6 +41,7 @@ Conflicts:	fence-agents < 3.0.5-2
 %description
 Fencing agent for virtual machines.
 
+%global _hardened_build 1
 
 %package -n fence-virtd
 Summary:	Daemon which handles requests from fence-virt
@@ -97,8 +102,23 @@ machines on a desktop.
 %patch4 -p1 -b .bz1334170.1
 %patch5 -p1 -b .bz1334170.2
 %patch6 -p1 -b .bz1291522.1
+%patch7 -p1 -b .bz1393958.1
+%patch8 -p1 -b .bz1411910.1
+%patch9 -p1 -b .bz1334170.1
+%patch10 -p1 -b .bz1092531.1
 
 %build
+%ifarch s390 s390x sparcv9 sparc64
+export PIECFLAGS="-fPIE"
+%else
+export PIECFLAGS="-fpie"
+%endif
+
+export RELRO="-Wl,-z,relro,-z,now"
+export CFLAGS="$RPM_OPT_FLAGS $CPPFLAGS $PIECFLAGS $RELRO"
+export CXXFLAGS="$RPM_OPT_FLAGS $CPPFLAGS $PIECFLAGS $RELRO"
+export LDFLAGS="$LDFLAGS -pie"
+
 ./autogen.sh
 %{configure} --disable-libvirt-qmf-plugin --enable-tcp-plugin
 make %{?_smp_mflags}
@@ -189,6 +209,34 @@ fi
 %{_libdir}/%{name}/libvirt.so
 
 %changelog
+* Wed Jun 14 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-12
+- fence-virt: Rebuild to restore debuginfo
+  Resolves: rhbz#1092531
+
+* Mon May 22 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-11
+- fence-virt: Enable PIE and full RELRO
+  Resolves: rhbz#1092531
+
+* Mon May 22 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-10
+- fence-virt: Enable PIE and RELRO
+  Resolves: rhbz#1092531
+
+* Wed May 17 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-9
+- fence-virtd: Cleanup documentation of the TCP listener
+  Resolves: rhbz#1334170
+
+* Wed Mar 15 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-8
+- fence-virt: Build for ppc64le
+  Resolves: rhbz#1402572
+
+* Mon Mar 13 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-7
+- fence_virtd: drop legacy SysVStartPriority from service
+  Resolves: rhbz#1411910
+
+* Mon Mar 13 2017 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-6
+- fence-virt: Cleanup numeric argument parsing
+  Resolves: rhbz#1393958
+
 * Tue Jun 28 2016 Ryan McCabe <rmccabe@redhat.com> - 0.3.2-5
 - fence-virt: Add firewalld service file.
   Resolves: rhbz#1291522
