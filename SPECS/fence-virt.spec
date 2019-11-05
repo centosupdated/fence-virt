@@ -1,6 +1,6 @@
 Name:		fence-virt
 Version:	0.4.0
-Release:	4%{?dist}
+Release:	7%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
@@ -11,6 +11,9 @@ ExclusiveArch: i686 x86_64
 
 URL:		http://fence-virt.sourceforge.net
 Source0:	http://people.redhat.com/rmccabe/fence-virt/%{name}-%{version}.tar.bz2
+Patch0:		bz1624110-1-harden-fPIE.patch
+Patch1:		bz1624110-2-fence_virt-fix-coredump.patch
+Patch2:		bz1668357-fence_virt-dont-report-success-incorrect-parameter.patch
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -95,6 +98,9 @@ are located on corosync cluster nodes.
 
 %prep
 %setup -q
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1 -F1
 
 %build
 ./autogen.sh
@@ -186,6 +192,16 @@ fi
 %{_libdir}/%{name}/cpg.so
 
 %changelog
+* Tue Jul 23 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.4.0-7
+- fence_xvm/fence_virt: dont report success for incorrect parameter
+  Resolves: rhbz#1668357
+
+* Tue Apr  9 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.4.0-6
+- Harden with -fPIE and -Wl,-z,now
+  Resolves: rhbz#1624110
+- Add CI gating tests
+  Resolves: rhbz#1682883
+
 * Wed Feb 07 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.4.0-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
 
