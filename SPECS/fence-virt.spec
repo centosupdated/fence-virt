@@ -1,6 +1,6 @@
 Name:		fence-virt
 Version:	0.4.0
-Release:	6%{?dist}
+Release:	8%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
@@ -13,6 +13,8 @@ URL:		http://fence-virt.sourceforge.net
 Source0:	http://people.redhat.com/rmccabe/fence-virt/%{name}-%{version}.tar.bz2
 Patch0:		bz1624110-1-harden-fPIE.patch
 Patch1:		bz1624110-2-fence_virt-fix-coredump.patch
+Patch2:		bz1668357-fence_virt-dont-report-success-incorrect-parameter.patch
+Patch3:		bz1766993-fence_virtd-fix-segfault-no-domains.patch
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -99,6 +101,8 @@ are located on corosync cluster nodes.
 %setup -q
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1 -F1
+%patch3 -p1
 
 %build
 ./autogen.sh
@@ -190,6 +194,14 @@ fi
 %{_libdir}/%{name}/cpg.so
 
 %changelog
+* Thu Nov 21 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.4.0-8
+- fence_virtd: fix segfault when no domains are found
+  Resolves: rhbz#1766993
+
+* Tue Jul 23 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.4.0-7
+- fence_xvm/fence_virt: dont report success for incorrect parameter
+  Resolves: rhbz#1668357
+
 * Tue Apr  9 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.4.0-6
 - Harden with -fPIE and -Wl,-z,now
   Resolves: rhbz#1624110
