@@ -1,6 +1,6 @@
 Name:		fence-virt
 Version:	0.3.2
-Release:	14%{?dist}
+Release:	16%{?dist}
 Summary:	A pluggable fencing framework for virtual machines
 Group:		System Environment/Base
 License:	GPLv2+
@@ -26,6 +26,9 @@ Patch10: bz1092531-enable_hardening.patch
 Patch11: bz1447700-virt_add_support_for_the_validate_all_status.patch
 Patch12: bz1384181-make_the_libvirt_backend_survive_libvirtd.patch
 Patch13: bz1600566-fence_virt-dont-report-success-incorrect-parameter.patch
+Patch14: bz1766995-fence_virtd-1-fix-segfault-no-domains.patch
+Patch15: bz1766995-fence_virtd-2-fix-select-logic.patch
+Patch16: bz1766995-fence_virtd-3-return-mainloop-on-interrupt.patch
 
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -76,8 +79,8 @@ Requires:	fence-virtd
 Provides serial VMChannel listener capability for fence-virtd.
 
 %package -n fence-virtd-tcp
-Summary:	Tcp listener for fence-virtd
-Group:	System Environment/Base
+Summary:	TCP listener for fence-virtd
+Group:		System Environment/Base
 Requires:	fence-virtd
 
 %description -n fence-virtd-tcp
@@ -112,6 +115,9 @@ machines on a desktop.
 %patch11 -p1 -b .bz1447700.1
 %patch12 -p1 -b .bz1384181.1
 %patch13 -p1 -F1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
 
 %build
 %ifarch s390 s390x sparcv9 sparc64
@@ -215,6 +221,10 @@ fi
 %{_libdir}/%{name}/libvirt.so
 
 %changelog
+* Thu Jan 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.3.2-16
+- fence_virtd: fix segfault when no domains are found
+  Resolves: rhbz#1766995
+
 * Tue Jan 22 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.3.2-14
 - fence_xvm/fence_virt: dont report success incorrect parameter
   Resolves: rhbz#1600566
