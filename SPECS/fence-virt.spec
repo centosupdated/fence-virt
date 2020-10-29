@@ -6,7 +6,7 @@ Group:		System Environment/Base
 License:	GPLv2+
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 ppc64le
+ExclusiveArch: i686 x86_64 ppc64le aarch64
 %endif
 
 URL:		http://fence-virt.sourceforge.net
