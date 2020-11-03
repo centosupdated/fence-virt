@@ -1,116 +1,57 @@
-Name:		fence-virt
-Version:	0.4.0
-Release:	9%{?dist}
-Summary:	A pluggable fencing framework for virtual machines
-Group:		System Environment/Base
-License:	GPLv2+
+###############################################################################
+###############################################################################
+##
+##  Copyright (C) 2019 Red Hat, Inc.  All rights reserved.
+##
+##  This copyrighted material is made available to anyone wishing to use,
+##  modify, copy, or redistribute it subject to the terms and conditions
+##  of the GNU General Public License v.2.
+##
+###############################################################################
+###############################################################################
+
+Name:    fence-virt
+Summary: A pluggable fencing framework for virtual machines
+Version: 1.0.0
+Release: 1%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+License: GPLv2+
+Group:   System Environment/Base
+URL:     https://github.com/ClusterLabs/fence-virt
+Source0: %{name}-%{version}%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}.tar.bz2
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64
 %endif
 
-URL:		http://fence-virt.sourceforge.net
-Source0:	http://people.redhat.com/rmccabe/fence-virt/%{name}-%{version}.tar.bz2
-Patch0:		bz1624110-1-harden-fPIE.patch
-Patch1:		bz1624110-2-fence_virt-fix-coredump.patch
-Patch2:		bz1668357-fence_virt-dont-report-success-incorrect-parameter.patch
-Patch3:		bz1766993-fence_virtd-1-fix-segfault-no-domains.patch
-Patch4:		bz1766993-fence_virtd-2-return-mainloop-on-interrupt.patch
+%if 0%{?suse_version}
+%define nss_devel mozilla-nss-devel
+%define nspr_devel mozilla-nspr-devel
+%define systemd_units systemd
+%else
+%define nss_devel nss-devel
+%define nspr_devel nspr-devel
+%define systemd_units systemd-units
+%endif
 
-BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
+BuildRequires: gcc
+BuildRequires: corosynclib-devel libvirt-devel
+BuildRequires: automake autoconf libtool libxml2-devel %{nss_devel} %{nspr_devel}
+BuildRequires: flex bison libuuid-devel
 
-BuildRequires:	corosynclib-devel libvirt-devel
-BuildRequires:	automake autoconf libxml2-devel nss-devel nspr-devel
-BuildRequires:	flex bison libuuid-devel
-
-BuildRequires: systemd-units
-Requires(post):	systemd-sysv systemd-units
-Requires(preun):	systemd-units
-Requires(postun):	systemd-units
+BuildRequires:    systemd-units
+Requires(post):   systemd-sysv systemd-units
+Requires(preun):  systemd-units
+Requires(postun): systemd-units
 
 Conflicts:	fence-agents < 3.0.5-2
 
-
-%description
-Fencing agent for virtual machines.
-
-
-%package -n fence-virtd
-Summary:	Daemon which handles requests from fence-virt
-Group:		System Environment/Base
-
-%description -n fence-virtd
-This package provides the host server framework, fence_virtd,
-for fence_virt.  The fence_virtd host daemon is resposible for
-processing fencing requests from virtual machines and routing
-the requests to the appropriate physical machine for action.
-
-
-%package -n fence-virtd-multicast
-Summary:	Multicast listener for fence-virtd
-Group:		System Environment/Base
-Requires:	fence-virtd
-
-%description -n fence-virtd-multicast
-Provides multicast listener capability for fence-virtd.
-
-
-%package -n fence-virtd-serial
-Summary:	Serial VMChannel listener for fence-virtd
-Group:		System Environment/Base
-Requires:	libvirt >= 0.6.2
-Requires:	fence-virtd
-
-%description -n fence-virtd-serial
-Provides serial VMChannel listener capability for fence-virtd.
-
-%package -n fence-virtd-tcp
-Summary:	TCP listener for fence-virtd
-Group:		System Environment/Base
-Requires:	fence-virtd
-
-%description -n fence-virtd-tcp
-Provides TCP listener capability for fence-virtd.
-
-
-%package -n fence-virtd-libvirt
-Summary:	Libvirt backend for fence-virtd
-Group:		System Environment/Base
-Requires:	libvirt >= 0.6.0
-Requires:	fence-virtd
-
-%description -n fence-virtd-libvirt
-Provides fence_virtd with a connection to libvirt to fence
-virtual machines.  Useful for running a cluster of virtual
-machines on a desktop.
-
-
-%package -n fence-virtd-cpg
-Summary:	CPG/libvirt backend for fence-virtd
-Group:		System Environment/Base
-Requires:	corosynclib
-Requires:	fence-virtd
-
-%description -n fence-virtd-cpg
-Provides fence_virtd with a connection to libvirt to fence
-virtual machines. Uses corosync CPG to keep track of VM
-locations to allow for non-local VMs to be fenced when VMs
-are located on corosync cluster nodes.
-
-
 %prep
-%setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1 -F1
-%patch3 -p1
-%patch4 -p1
+%autosetup -p1
 
 %build
 ./autogen.sh
 %{configure} --disable-libvirt-qmf-plugin --enable-cpg-plugin
 make %{?_smp_mflags}
-
 
 %install
 rm -rf %{buildroot}
@@ -120,30 +61,19 @@ make install DESTDIR=%{buildroot}
 mkdir -p %{buildroot}/%{_unitdir}/
 install -m 0644 fence_virtd.service %{buildroot}/%{_unitdir}/
 
-%clean
-rm -rf %{buildroot}
-
-
-%files
-%defattr(-,root,root,-)
-%doc COPYING TODO README
-%{_sbindir}/fence_virt
-%{_sbindir}/fence_xvm
-%{_mandir}/man8/fence_virt.*
-%{_mandir}/man8/fence_xvm.*
-
+rm -f %{buildroot}/%{_libdir}/%{name}/*.*a
 
 %post
 ccs_update_schema > /dev/null 2>&1 ||:
 # https://fedoraproject.org/wiki/Packaging:ScriptletSnippets#Systemd
-if [ $1 -eq 1 ] ; then 
-    # Initial installation 
+if [ $1 -eq 1 ]; then
+    # Initial installation
     /bin/systemctl daemon-reload >/dev/null 2>&1 || :
 fi
 
 %preun
 # https://fedoraproject.org/wiki/Packaging:ScriptletSnippets#Systemd
-if [ $1 -eq 0 ] ; then
+if [ $1 -eq 0 ]; then
     # Package removal, not upgrade
     /bin/systemctl --no-reload disable fence_virtd.service &> /dev/null || :
     /bin/systemctl stop fence_virtd.service &> /dev/null || :
@@ -152,11 +82,10 @@ fi
 %postun
 # https://fedoraproject.org/wiki/Packaging:ScriptletSnippets#Systemd
 /bin/systemctl daemon-reload &> /dev/null || :
-if [ $1 -ge 1 ] ; then
+if [ $1 -ge 1 ]; then
     # Package upgrade, not uninstall
     /bin/systemctl try-restart fence_virtd.service &> /dev/null || :
 fi
-
 
 %triggerun -- fence_virtd < 0.3.0-1
 # https://fedoraproject.org/wiki/Packaging:ScriptletSnippets#Packages_migrating_to_a_systemd_unit_file_from_a_SysV_initscript
@@ -165,37 +94,91 @@ fi
 /bin/systemctl daemon-reload >/dev/null 2>&1 || :
 /bin/systemctl try-restart fence_virtd.service &> /dev/null || :
 
+%description
+Fencing agent for virtual machines.
 
+%files
+%doc COPYING TODO README
+%{_sbindir}/fence_virt
+%{_sbindir}/fence_xvm
+%{_mandir}/man8/fence_virt.*
+%{_mandir}/man8/fence_xvm.*
+
+%package -n fence-virtd
+Summary: Daemon which handles requests from fence-virt
+Group:   System Environment/Base
+%description -n fence-virtd
+This package provides the host server framework, fence_virtd,
+for fence_virt.  The fence_virtd host daemon is resposible for
+processing fencing requests from virtual machines and routing
+the requests to the appropriate physical machine for action.
 %files -n fence-virtd
-%defattr(-,root,root,-)
 %{_sbindir}/fence_virtd
 %{_unitdir}/fence_virtd.service
 %config(noreplace) %{_sysconfdir}/fence_virt.conf
 %dir %{_libdir}/%{name}
+%{_libdir}/%{name}/vsock.so
 %{_mandir}/man5/fence_virt.conf.*
 %{_mandir}/man8/fence_virtd.*
 
+%package -n fence-virtd-multicast
+Summary:  Multicast listener for fence-virtd
+Group:	  System Environment/Base
+Requires: fence-virtd
+%description -n fence-virtd-multicast
+Provides multicast listener capability for fence-virtd.
 %files -n fence-virtd-multicast
-%defattr(-,root,root,-)
 %{_libdir}/%{name}/multicast.so
 
+%package -n fence-virtd-serial
+Summary:  Serial VMChannel listener for fence-virtd
+Group:    System Environment/Base
+Requires: libvirt >= 0.6.2
+Requires: fence-virtd
+%description -n fence-virtd-serial
+Provides serial VMChannel listener capability for fence-virtd.
 %files -n fence-virtd-serial
-%defattr(-,root,root,-)
 %{_libdir}/%{name}/serial.so
 
+%package -n fence-virtd-tcp
+Summary:  TCP listener for fence-virtd
+Group:    System Environment/Base
+Requires: fence-virtd
+%description -n fence-virtd-tcp
+Provides TCP listener capability for fence-virtd.
 %files -n fence-virtd-tcp
-%defattr(-,root,root,-)
 %{_libdir}/%{name}/tcp.so
 
+%package -n fence-virtd-libvirt
+Summary:  Libvirt backend for fence-virtd
+Group:    System Environment/Base
+Requires: libvirt >= 0.6.0
+Requires: fence-virtd
+%description -n fence-virtd-libvirt
+Provides fence_virtd with a connection to libvirt to fence
+virtual machines.  Useful for running a cluster of virtual
+machines on a desktop.
 %files -n fence-virtd-libvirt
-%defattr(-,root,root,-)
-%{_libdir}/%{name}/libvirt.so
+%{_libdir}/%{name}/virt.so
 
+%package -n fence-virtd-cpg
+Summary:  CPG/libvirt backend for fence-virtd
+Group:    System Environment/Base
+Requires: corosynclib
+Requires: fence-virtd
+%description -n fence-virtd-cpg
+Provides fence_virtd with a connection to libvirt to fence
+virtual machines. Uses corosync CPG to keep track of VM
+locations to allow for non-local VMs to be fenced when VMs
+are located on corosync cluster nodes.
 %files -n fence-virtd-cpg
-%defattr(-,root,root,-)
 %{_libdir}/%{name}/cpg.so
 
 %changelog
+* Wed Mar 11 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-1
+- Rebase to fence-virt-1.0.0
+  Resolves: rhbz#1774394
+
 * Thu Jan 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.4.0-9
 - fence_virtd: fix segfault when no domains are found
   Resolves: rhbz#1766993
