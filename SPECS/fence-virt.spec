@@ -13,13 +13,14 @@
 Name:    fence-virt
 Summary: A pluggable fencing framework for virtual machines
 Version: 1.0.0
-Release: 3%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release: 4%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License: GPLv2+
 Group:   System Environment/Base
 URL:     https://github.com/ClusterLabs/fence-virt
 Source0: %{name}-%{version}%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}.tar.bz2
 Patch0:  bz1927171-fence_xvm-fix-typo.patch
 Patch1:  bz2132010-fence_virt-add-note-reboot-action.patch
+Patch2:  bz2138825-fence_virtd-update-manpage.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64
@@ -51,6 +52,7 @@ Conflicts:	fence-agents < 3.0.5-2
 %setup -q -n %{name}-%{version}%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 
 %build
 ./autogen.sh
@@ -179,6 +181,12 @@ are located on corosync cluster nodes.
 %{_libdir}/%{name}/cpg.so
 
 %changelog
+* Mon Oct 31 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-4
+- fence_virtd: add link to uri examples and uri w/socket path
+  example for when VMS are run as non-root user to manpage
+
+  Resolves: rhbz#2138825
+
 * Wed Oct  5 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-3
 - fence_virt: add note that reboot-action doesnt power on nodes that
   are powered off
