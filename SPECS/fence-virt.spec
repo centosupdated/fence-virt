@@ -13,7 +13,7 @@
 Name:    fence-virt
 Summary: A pluggable fencing framework for virtual machines
 Version: 1.0.0
-Release: 4%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release: 5%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License: GPLv2+
 Group:   System Environment/Base
 URL:     https://github.com/ClusterLabs/fence-virt
@@ -21,6 +21,7 @@ Source0: %{name}-%{version}%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:
 Patch0:  bz1927171-fence_xvm-fix-typo.patch
 Patch1:  bz2132010-fence_virt-add-note-reboot-action.patch
 Patch2:  bz2138825-fence_virtd-update-manpage.patch
+Patch3:  bz2144530-fence_virtd-warn-files-not-mode-600.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64
@@ -53,6 +54,7 @@ Conflicts:	fence-agents < 3.0.5-2
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
 
 %build
 ./autogen.sh
@@ -181,6 +183,11 @@ are located on corosync cluster nodes.
 %{_libdir}/%{name}/cpg.so
 
 %changelog
+* Tue Nov 22 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-5
+- fence_virtd: warn if config or key file(s) are not mode 600
+
+  Resolves: rhbz#bz2144530
+
 * Mon Oct 31 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-4
 - fence_virtd: add link to uri examples and uri w/socket path
   example for when VMS are run as non-root user to manpage
