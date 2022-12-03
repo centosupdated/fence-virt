@@ -13,7 +13,7 @@
 Name:    fence-virt
 Summary: A pluggable fencing framework for virtual machines
 Version: 1.0.0
-Release: 5%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release: 6%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License: GPLv2+
 Group:   System Environment/Base
 URL:     https://github.com/ClusterLabs/fence-virt
@@ -22,6 +22,7 @@ Patch0:  bz1927171-fence_xvm-fix-typo.patch
 Patch1:  bz2132010-fence_virt-add-note-reboot-action.patch
 Patch2:  bz2138825-fence_virtd-update-manpage.patch
 Patch3:  bz2144530-fence_virtd-warn-files-not-mode-600.patch
+Patch4:  bz2149649-fence_virtd-update-fence_virt.conf-manpage.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64
@@ -55,6 +56,7 @@ Conflicts:	fence-agents < 3.0.5-2
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
 
 %build
 ./autogen.sh
@@ -183,6 +185,11 @@ are located on corosync cluster nodes.
 %{_libdir}/%{name}/cpg.so
 
 %changelog
+* Fri Dec  2 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-6
+- fence_virtd: add info about multiple uuid/ip entries to manpage
+
+  Resolves: rhbz#2149649
+
 * Tue Nov 22 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 1.0.0-5
 - fence_virtd: warn if config or key file(s) are not mode 600
 
